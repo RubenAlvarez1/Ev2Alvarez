@@ -1,0 +1,378 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Eliminar Libro - {{ libro.titulo }} - BiblioTech{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0">
+                <!-- Header de confirmación -->
+                <div class="card-header bg-white text-dark border-bottom">
+                    <h3 class="mb-0">
+                        <i class="bi bi-exclamation-triangle"></i> Confirmar Eliminación
+                    </h3>
+                    <p class="mb-0 opacity-75">Esta acción no se puede deshacer</p>
+                </div>
+                
+                <div class="card-body p-4 bg-white">
+                    <!-- Información del libro -->
+                    <div class="row mb-4">
+                        <div class="col-md-4 text-center">
+                            {% if libro.portada %}
+                                <img src="{{ libro.portada.url }}" 
+                                     alt="Portada de {{ libro.titulo }}"
+                                     class="img-thumbnail mb-3"
+                                     style="max-height: 200px; width: auto;">
+                            {% else %}
+                                <div class="bg-light d-flex align-items-center justify-content-center rounded mb-3"
+                                     style="height: 200px; width: 150px; margin: 0 auto;">
+                                    <i class="bi bi-book display-4 text-muted"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-8">
+                            <h4 class="text-dark mb-3">
+                                <i class="bi bi-book"></i> {{ libro.titulo }}
+                            </h4>
+                            
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <strong class="text-dark">
+                                        <i class="bi bi-upc"></i> ISBN:
+                                    </strong>
+                                    <span class="ms-2 text-dark">{{ libro.isbn }}</span>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <strong class="text-dark">
+                                        <i class="bi bi-person"></i> Autor:
+                                    </strong>
+                                    <span class="ms-2 text-dark">{{ libro.autor.get_nombre_completo }}</span>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <strong class="text-dark">
+                                        <i class="bi bi-building"></i> Editorial:
+                                    </strong>
+                                    <span class="ms-2 text-dark">{{ libro.editorial.nombre }}</span>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <strong class="text-dark">
+                                        <i class="bi bi-bookmark"></i> Categoría:
+                                    </strong>
+                                    <span class="ms-2 text-dark">{{ libro.categoria.nombre }}</span>
+                                </div>
+                                
+                                <div class="col-6">
+                                    <strong class="text-dark">
+                                        <i class="bi bi-calendar"></i> Año:
+                                    </strong>
+                                    <span class="ms-2 text-dark">{{ libro.año_publicacion }}</span>
+                                </div>
+                                
+                                <div class="col-6">
+                                    <strong class="text-dark">
+                                        <i class="bi bi-file-text"></i> Páginas:
+                                    </strong>
+                                    <span class="ms-2 text-dark">{{ libro.num_paginas }}</span>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <strong class="text-dark">
+                                        <i class="bi bi-translate"></i> Idioma:
+                                    </strong>
+                                    <span class="ms-2 text-dark">{{ libro.get_idioma_display }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Advertencia -->
+                    <div class="alert alert-danger border-0 shadow-sm">
+                        <h5 class="alert-heading">
+                            <i class="bi bi-exclamation-triangle-fill"></i> 
+                            ¿Está seguro de que desea eliminar este libro?
+                        </h5>
+                        <p class="mb-2">
+                            Al confirmar la eliminación:
+                        </p>
+                        <ul class="mb-0">
+                            <li>Se eliminará permanentemente toda la información del libro</li>
+                            <li>Se eliminarán los archivos asociados (portada)</li>
+                            <li>Esta acción <strong>NO se puede deshacer</strong></li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Información adicional -->
+                    {% if libro.descripcion %}
+                        <div class="mb-3">
+                            <strong class="text-dark">Descripción:</strong>
+                            <p class="mt-2 text-dark">{{ libro.descripcion|truncatewords:30 }}</p>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Archivos asociados -->
+                    <div class="mb-4">
+                        <h6 class="text-dark mb-2">
+                            <i class="bi bi-paperclip"></i> Archivos que serán eliminados:
+                        </h6>
+                        <div class="row g-2">
+                            {% if libro.portada %}
+                                <div class="col-auto">
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="bi bi-image"></i> Portada: {{ libro.portada.name|slice:":20" }}...
+                                    </span>
+                                </div>
+                            {% else %}
+                                <div class="col-12">
+                                    <span class="text-muted small">
+                                        <i class="bi bi-info-circle"></i> No hay archivos asociados
+                                    </span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Formulario de confirmación -->
+                    <form method="post" id="deleteForm">
+                        {% csrf_token %}
+                        
+                        <!-- Checkbox de confirmación -->
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="confirmDelete" required>
+                            <label class="form-check-label fw-bold text-dark" for="confirmDelete">
+                                Confirmo que deseo eliminar permanentemente este libro
+                            </label>
+                        </div>
+                        
+                        <!-- Botones de acción -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <a href="{% url 'catalogo_libros' %}" class="btn btn-outline-secondary w-100">
+                                    <i class="bi bi-arrow-left"></i> Cancelar
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <button type="submit" class="btn btn-danger w-100" id="deleteButton" disabled>
+                                    <i class="bi bi-trash"></i> Eliminar Libro
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Información adicional -->
+            <div class="text-center mt-4">
+                <p class="text-muted small">
+                    <i class="bi bi-shield-check"></i> 
+                    Si elimina este libro por error, deberá agregarlo nuevamente de forma manual
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.card {
+    border-radius: 15px;
+    overflow: hidden;
+    animation: fadeInScale 0.5s ease;
+    background-color: white !important;
+}
+
+.card-body {
+    background-color: white !important;
+}
+
+.card-header {
+    background-color: white !important;
+    color: #212529 !important;
+    border-radius: 15px 15px 0 0 !important;
+}
+
+.img-thumbnail {
+    border-radius: 10px;
+    border: 2px solid #dc3545;
+    transition: all 0.3s ease;
+}
+
+.alert {
+    border-radius: 12px;
+}
+
+.badge {
+    border-radius: 8px;
+    padding: 6px 12px;
+}
+
+.btn {
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.btn-danger:hover {
+    background-color: #c82333;
+    border-color: #bd2130;
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+}
+
+.form-check-input:checked {
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+
+.form-check-input:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+.form-check-label {
+    color: #212529 !important;
+}
+
+.text-dark {
+    color: #212529 !important;
+}
+
+/* Animaciones */
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.9) translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.shake {
+    animation: shake 0.5s ease-in-out;
+}
+
+/* Estados del botón */
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .row .col-md-6 {
+        margin-bottom: 10px;
+    }
+    
+    .img-thumbnail {
+        max-height: 150px !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const confirmCheckbox = document.getElementById('confirmDelete');
+    const deleteButton = document.getElementById('deleteButton');
+    const deleteForm = document.getElementById('deleteForm');
+    
+    // Habilitar/deshabilitar botón según checkbox
+    confirmCheckbox.addEventListener('change', function() {
+        deleteButton.disabled = !this.checked;
+        
+        if (this.checked) {
+            deleteButton.classList.add('pulse');
+            setTimeout(() => deleteButton.classList.remove('pulse'), 600);
+        }
+    });
+    
+    // Confirmación adicional antes del envío
+    deleteForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        if (!confirmCheckbox.checked) {
+            confirmCheckbox.parentElement.classList.add('shake');
+            setTimeout(() => confirmCheckbox.parentElement.classList.remove('shake'), 600);
+            return false;
+        }
+        
+        // Confirmación final
+        const confirmed = confirm(
+            '⚠️ ÚLTIMA CONFIRMACIÓN ⚠️\n\n' +
+            'Está a punto de eliminar permanentemente el libro:\n' +
+            '"{{ libro.titulo }}"\n\n' +
+            '¿Está completamente seguro?\n' +
+            'Esta acción NO se puede deshacer.'
+        );
+        
+        if (confirmed) {
+            // Cambiar estado del botón
+            deleteButton.disabled = true;
+            deleteButton.innerHTML = '<i class="bi bi-arrow-repeat animate-spin"></i> Eliminando...';
+            
+            // Enviar formulario
+            this.submit();
+        }
+    });
+    
+    // Prevenir cierre accidental de la página
+    let formSubmitted = false;
+    deleteForm.addEventListener('submit', () => formSubmitted = true);
+    
+    window.addEventListener('beforeunload', function(e) {
+        if (!formSubmitted && confirmCheckbox.checked) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+    
+    // Auto-focus en el checkbox cuando se carga la página
+    setTimeout(() => {
+        confirmCheckbox.focus();
+    }, 500);
+});
+
+// Añadir estilos para animaciones
+const style = document.createElement('style');
+style.textContent = `
+    .pulse {
+        animation: pulse 0.6s ease;
+    }
+    
+    .animate-spin {
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

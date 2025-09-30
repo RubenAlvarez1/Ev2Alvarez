@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Inicio - BiblioTech{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <div class="hero-section bg-white text-center py-5 mb-5 rounded shadow-sm">
+        <div class="container">
+            <h1 class="display-4 text-primary fw-bold">
+                <i class="bi bi-book-half text-primary"></i> BiblioTech
+            </h1>
+            <p class="lead text-muted">Sistema completo de gestión bibliotecaria digital</p>
+            <hr class="my-4 text-primary">
+            {% if user.is_authenticated %}
+                <p class="text-secondary">Explora nuestro catálogo de libros y descubre nuevos conocimientos</p>
+                <a class="btn btn-primary btn-lg px-4 py-2" href="{% url 'catalogo_libros' %}" role="button">
+                    <i class="bi bi-search"></i> Buscar Libros
+                </a>
+            {% else %}
+                <p class="text-secondary">Inicia sesión para explorar nuestro catálogo de libros y descubrir nuevos conocimientos</p>
+                <a class="btn btn-primary btn-lg px-4 py-2" href="{% url 'login' %}" role="button">
+                    <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
+                </a>
+                <a class="btn btn-outline-success btn-lg px-4 py-2 ms-3" href="{% url 'register' %}" role="button">
+                    <i class="bi bi-person-plus"></i> Registrarse
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Estadísticas generales -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">
+                <i class="bi bi-graph-up"></i> Estadísticas del Sistema
+            </h2>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-book-fill display-4"></i>
+                    <h3 class="card-title mt-3">{{ total_libros }}</h3>
+                    <p class="card-text">Libros Registrados</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-person-fill display-4"></i>
+                    <h3 class="card-title mt-3">{{ total_autores }}</h3>
+                    <p class="card-text">Autores</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-building display-4"></i>
+                    <h3 class="card-title mt-3">{{ total_editoriales }}</h3>
+                    <p class="card-text">Editoriales</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-tags-fill display-4"></i>
+                    <h3 class="card-title mt-3">{{ total_categorias }}</h3>
+                    <p class="card-text">Categorías</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.hero-section {
+    border: 1px solid #e9ecef;
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+}
+
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid #e9ecef;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #0056b3 0%, #004085 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,123,255,0.4);
+}
+
+.btn-outline-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,123,255,0.3);
+}
+
+.btn-outline-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(40,167,69,0.3);
+}
+
+.bg-primary {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%) !important;
+}
+
+.bg-success {
+    background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%) !important;
+}
+
+.bg-info {
+    background: linear-gradient(135deg, #17a2b8 0%, #117a8b 100%) !important;
+}
+
+.bg-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%) !important;
+}
+</style>
+{% endblock %}

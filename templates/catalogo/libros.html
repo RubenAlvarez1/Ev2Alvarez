@@ -1,0 +1,508 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Catálogo de Libros - BiblioTech{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar de filtros -->
+        <div class="col-md-3 col-lg-2">
+            <div class="filter-sidebar sticky-top" style="top: 100px;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="text-primary mb-0">
+                        <i class="bi bi-funnel"></i> Filtros
+                    </h5>
+                    {% if request.GET %}
+                        <a href="{% url 'catalogo_libros' %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-x-circle"></i> Limpiar
+                        </a>
+                    {% endif %}
+                </div>
+                
+                <form method="get" class="filter-form">
+                    <!-- Búsqueda por título -->
+                    <div class="mb-3">
+                        <label for="titulo" class="form-label fw-bold">
+                            <i class="bi bi-search"></i> Buscar por título
+                        </label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="titulo" 
+                               name="titulo" 
+                               value="{{ request.GET.titulo }}" 
+                               placeholder="Título del libro...">
+                    </div>
+
+                    <!-- Filtro por Autor -->
+                    <div class="mb-3">
+                        <label for="autor" class="form-label fw-bold">
+                            <i class="bi bi-person"></i> Autor
+                        </label>
+                        <select class="form-select" id="autor" name="autor">
+                            <option value="">Todos los autores</option>
+                            {% for autor in form.fields.autor.queryset %}
+                                <option value="{{ autor.id }}" 
+                                        {% if request.GET.autor == autor.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ autor.get_nombre_completo }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Filtro por Categoría -->
+                    <div class="mb-3">
+                        <label for="categoria" class="form-label fw-bold">
+                            <i class="bi bi-bookmark"></i> Categoría
+                        </label>
+                        <select class="form-select" id="categoria" name="categoria">
+                            <option value="">Todas las categorías</option>
+                            {% for categoria in form.fields.categoria.queryset %}
+                                <option value="{{ categoria.id }}" 
+                                        {% if request.GET.categoria == categoria.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ categoria.nombre }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Filtro por Editorial -->
+                    <div class="mb-3">
+                        <label for="editorial" class="form-label fw-bold">
+                            <i class="bi bi-building"></i> Editorial
+                        </label>
+                        <select class="form-select" id="editorial" name="editorial">
+                            <option value="">Todas las editoriales</option>
+                            {% for editorial in form.fields.editorial.queryset %}
+                                <option value="{{ editorial.id }}" 
+                                        {% if request.GET.editorial == editorial.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ editorial.nombre }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Botones de filtro -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i> Buscar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Contenido principal -->
+        <div class="col-md-9 col-lg-10">
+            <!-- Header del catálogo -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="text-primary mb-1">
+                        <i class="bi bi-book-half"></i> Catálogo de Libros
+                    </h2>
+                    <p class="text-muted mb-0">
+                        {% if total_libros %}
+                            Mostrando {{ libros.start_index }}-{{ libros.end_index }} de {{ total_libros }} libros
+                        {% else %}
+                            No se encontraron libros
+                        {% endif %}
+                    </p>
+                </div>
+                
+                <!-- Botón de agregar libro (solo para administradores) -->
+                {% if user.is_staff or user.is_superuser %}
+                    <div>
+                        <a href="{% url 'crear_libro' %}" class="btn btn-success">
+                            <i class="bi bi-plus-circle"></i> Agregar Libro
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Filtros activos -->
+            {% if request.GET.titulo or request.GET.autor or request.GET.categoria or request.GET.editorial %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Filtros activos:
+                    {% if request.GET.titulo %}
+                        <span class="badge bg-primary me-1">Título: "{{ request.GET.titulo }}"</span>
+                    {% endif %}
+                    {% if request.GET.autor %}
+                        {% for autor in form.fields.autor.queryset %}
+                            {% if autor.id|stringformat:"s" == request.GET.autor %}
+                                <span class="badge bg-success me-1">Autor: {{ autor.get_nombre_completo }}</span>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                    {% if request.GET.categoria %}
+                        {% for categoria in form.fields.categoria.queryset %}
+                            {% if categoria.id|stringformat:"s" == request.GET.categoria %}
+                                <span class="badge bg-warning me-1">Categoría: {{ categoria.nombre }}</span>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                    {% if request.GET.editorial %}
+                        {% for editorial in form.fields.editorial.queryset %}
+                            {% if editorial.id|stringformat:"s" == request.GET.editorial %}
+                                <span class="badge bg-info me-1">Editorial: {{ editorial.nombre }}</span>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <!-- Grid de libros -->
+            {% if libros %}
+                <div class="row g-4">
+                    {% for libro in libros %}
+                        <div class="col-md-6 col-lg-4 col-xl-3">
+                            <div class="card book-card h-100 shadow-sm">
+                                <!-- Imagen de portada -->
+                                <div class="card-img-container">
+                                    {% if libro.portada %}
+                                        <img src="{{ libro.portada.url }}" 
+                                             class="card-img-top" 
+                                             alt="Portada de {{ libro.titulo }}"
+                                             style="height: 250px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="card-img-top d-flex align-items-center justify-content-center bg-light text-muted"
+                                             style="height: 250px;">
+                                            <i class="bi bi-book display-1"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="card-body d-flex flex-column">
+                                    <!-- Título del libro -->
+                                    <h6 class="card-title fw-bold text-primary mb-2" title="{{ libro.titulo }}">
+                                        {{ libro.titulo|truncatechars:50 }}
+                                    </h6>
+                                    
+                                    <!-- Información del autor -->
+                                    <p class="text-muted mb-1">
+                                        <i class="bi bi-person"></i> {{ libro.autor.get_nombre_completo }}
+                                    </p>
+                                    
+                                    <!-- Editorial y año -->
+                                    <p class="text-muted mb-1 small">
+                                        <i class="bi bi-building"></i> {{ libro.editorial.nombre }}
+                                    </p>
+                                    
+                                    <p class="text-muted mb-2 small">
+                                        <i class="bi bi-calendar"></i> {{ libro.año_publicacion }}
+                                    </p>
+                                    
+                                    <!-- Categoría -->
+                                    <div class="mb-3">
+                                        <span class="badge bg-secondary">
+                                            {{ libro.categoria.nombre }}
+                                        </span>
+                                    </div>
+                                    
+                                    <!-- Información adicional -->
+                                    <div class="mt-auto">
+                                        <div class="row text-center border-top pt-2">
+                                            <div class="col-6">
+                                                <small class="text-muted">
+                                                    <i class="bi bi-file-text"></i><br>
+                                                    {{ libro.num_paginas }} pág.
+                                                </small>
+                                            </div>
+                                            <div class="col-6">
+                                                <small class="text-muted">
+                                                    <i class="bi bi-translate"></i><br>
+                                                    {{ libro.get_idioma_display }}
+                                                </small>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- ISBN -->
+                                        <div class="text-center mt-2">
+                                            <small class="text-muted">
+                                                ISBN: {{ libro.isbn }}
+                                            </small>
+                                        </div>
+                                        
+                                        <!-- Botones de acción (solo para admins) -->
+                                        {% if user.is_staff or user.is_superuser %}
+                                            <div class="btn-group w-100 mt-3" role="group">
+                                                <a href="{% url 'editar_libro' libro.isbn %}" 
+                                                   class="btn btn-outline-primary btn-sm"
+                                                   title="Editar libro">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <a href="{% url 'eliminar_libro' libro.isbn %}" 
+                                                   class="btn btn-outline-danger btn-sm"
+                                                   title="Eliminar libro">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Paginación -->
+                {% if libros.has_other_pages %}
+                    <nav aria-label="Paginación del catálogo" class="mt-5">
+                        <ul class="pagination pagination-lg justify-content-center">
+                            <!-- Primera página -->
+                            {% if libros.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page=1">
+                                        <i class="bi bi-chevron-double-left"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ libros.previous_page_number }}">
+                                        <i class="bi bi-chevron-left"></i>
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link"><i class="bi bi-chevron-double-left"></i></span>
+                                </li>
+                                <li class="page-item disabled">
+                                    <span class="page-link"><i class="bi bi-chevron-left"></i></span>
+                                </li>
+                            {% endif %}
+
+                            <!-- Páginas numeradas -->
+                            {% for page_num in libros.paginator.page_range %}
+                                {% if page_num == libros.number %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page_num }}</span>
+                                    </li>
+                                {% elif page_num > libros.number|add:'-3' and page_num < libros.number|add:'3' %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_num }}">
+                                            {{ page_num }}
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            <!-- Última página -->
+                            {% if libros.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ libros.next_page_number }}">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ libros.paginator.num_pages }}">
+                                        <i class="bi bi-chevron-double-right"></i>
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link"><i class="bi bi-chevron-right"></i></span>
+                                </li>
+                                <li class="page-item disabled">
+                                    <span class="page-link"><i class="bi bi-chevron-double-right"></i></span>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+
+                    <!-- Info de paginación -->
+                    <div class="text-center text-muted mt-3">
+                        Página {{ libros.number }} de {{ libros.paginator.num_pages }} 
+                        ({{ total_libros }} libros en total)
+                    </div>
+                {% endif %}
+
+            {% else %}
+                <!-- Mensaje cuando no hay libros -->
+                <div class="text-center py-5">
+                    <i class="bi bi-search display-1 text-muted"></i>
+                    <h3 class="text-muted mt-3">No se encontraron libros</h3>
+                    <p class="text-muted">
+                        {% if request.GET.titulo or request.GET.autor or request.GET.categoria or request.GET.editorial %}
+                            Intenta ajustar los filtros de búsqueda.
+                        {% else %}
+                            El catálogo está vacío en este momento.
+                        {% endif %}
+                    </p>
+                    {% if user.is_staff or user.is_superuser %}
+                        <a href="{% url 'crear_libro' %}" class="btn btn-primary mt-3">
+                            <i class="bi bi-plus-circle"></i> Agregar el primer libro
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.filter-sidebar {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+    border: 1px solid #e9ecef;
+}
+
+/* FORZAR COLORES NEGRO Y BLANCO EN EL SIDEBAR */
+.filter-sidebar *,
+.filter-sidebar h5,
+.filter-sidebar h5.text-primary,
+.filter-sidebar .form-label,
+.filter-sidebar .form-label.fw-bold,
+.filter-sidebar label,
+.filter-sidebar p,
+.filter-sidebar span,
+.filter-sidebar div {
+    color: #000000 !important;
+}
+
+.filter-sidebar input,
+.filter-sidebar select,
+.filter-sidebar .form-control,
+.filter-sidebar .form-select {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border: 2px solid #e9ecef !important;
+}
+
+.book-card {
+    transition: all 0.3s ease;
+    border: 1px solid #e9ecef;
+    border-radius: 15px;
+    overflow: hidden;
+    background-color: #ffffff !important;
+}
+
+.book-card .card-body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+/* Asegurar que todo el texto en las cards sea negro sobre fondo blanco */
+.book-card,
+.book-card .card-body,
+.book-card .card-title,
+.book-card p,
+.book-card .text-muted,
+.book-card small,
+.book-card .badge {
+    background-color: #ffffff !important;
+}
+
+.book-card .card-title,
+.book-card p,
+.book-card .text-muted,
+.book-card small {
+    color: #000000 !important;
+}
+
+/* Mantener el color de los badges pero con mejor contraste */
+.book-card .badge {
+    background-color: #6c757d !important;
+    color: #ffffff !important;
+}
+
+.book-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.15) !important;
+    border-color: var(--primary-color);
+}
+
+.card-img-container {
+    overflow: hidden;
+    position: relative;
+}
+
+.card-img-top {
+    transition: transform 0.3s ease;
+}
+
+.book-card:hover .card-img-top {
+    transform: scale(1.05);
+}
+
+.filter-form .form-control,
+.filter-form .form-select {
+    border-radius: 10px;
+    border: 1px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.filter-form .form-control:focus,
+.filter-form .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(74, 144, 226, 0.15);
+}
+
+.pagination .page-link {
+    border-radius: 10px;
+    margin: 0 2px;
+    border: 1px solid #e9ecef;
+    color: var(--primary-color);
+    transition: all 0.3s ease;
+}
+
+.pagination .page-link:hover {
+    background-color: var(--primary-color);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+}
+
+.pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    border-color: var(--primary-color);
+    color: white;
+}
+
+.badge {
+    border-radius: 8px;
+    padding: 6px 12px;
+}
+
+@media (max-width: 768px) {
+    .filter-sidebar {
+        position: static !important;
+        margin-bottom: 20px;
+    }
+    
+    .book-card {
+        margin-bottom: 20px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-submit del formulario de filtros cuando cambie un select
+    const filterSelects = document.querySelectorAll('.filter-form select');
+    filterSelects.forEach(select => {
+        select.addEventListener('change', function() {
+            this.form.submit();
+        });
+    });
+    
+    // Animación de entrada para las cards
+    const bookCards = document.querySelectorAll('.book-card');
+    bookCards.forEach((card, index) => {
+        setTimeout(() => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            
+            setTimeout(() => {
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 50);
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

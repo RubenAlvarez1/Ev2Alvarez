@@ -1,0 +1,792 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if libro %}Editar Libro - {{ libro.titulo }}{% else %}Agregar Nuevo Libro{% endif %} - BiblioTech
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <!-- Header -->
+            <div class="card shadow-lg border-0 mb-4">
+                <div class="card-header bg-white text-dark border-bottom">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h3 class="mb-0">
+                                {% if libro %}
+                                    <i class="bi bi-pencil-square"></i> Editar Libro
+                                {% else %}
+                                    <i class="bi bi-plus-circle"></i> Agregar Nuevo Libro
+                                {% endif %}
+                            </h3>
+                            <p class="mb-0 opacity-75">
+                                {% if libro %}
+                                    Modificar información del libro "{{ libro.titulo }}"
+                                {% else %}
+                                    Complete la información del nuevo libro
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-auto">
+                            <a href="{% url 'catalogo_libros' %}" class="btn btn-light">
+                                <i class="bi bi-arrow-left"></i> Volver al Catálogo
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body p-4 bg-white">
+                    <!-- Formulario -->
+                    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- Columna izquierda - Información básica -->
+                            <div class="col-md-8">
+                                <h5 class="text-dark mb-3">
+                                    <i class="bi bi-info-circle"></i> Información Básica
+                                </h5>
+                                
+                                <!-- ISBN -->
+                                <div class="mb-3">
+                                    <label for="{{ form.isbn.id_for_label }}" class="form-label fw-bold text-dark">
+                                        <i class="bi bi-upc"></i> ISBN *
+                                    </label>
+                                    {{ form.isbn }}
+                                    {% if form.isbn.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.isbn.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">Código único de identificación del libro (10 o 13 dígitos)</div>
+                                </div>
+                                
+                                <!-- Título -->
+                                <div class="mb-3">
+                                    <label for="{{ form.titulo.id_for_label }}" class="form-label fw-bold text-dark">
+                                        <i class="bi bi-book"></i> Título *
+                                    </label>
+                                    {{ form.titulo }}
+                                    {% if form.titulo.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.titulo.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Row para Autor y Editorial -->
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.autor.id_for_label }}" class="form-label fw-bold text-dark">
+                                                <i class="bi bi-person"></i> Autor *
+                                            </label>
+                                            {{ form.autor }}
+                                            {% if form.autor.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.autor.errors.0 }}
+                                                </div>
+                                            {% endif %}
+                                            <div class="form-text">
+                                                <a href="#" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#modalAgregarAutor">
+                                                    <i class="bi bi-plus-circle"></i> Agregar nuevo autor
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.editorial.id_for_label }}" class="form-label fw-bold text-dark">
+                                                <i class="bi bi-building"></i> Editorial *
+                                            </label>
+                                            {{ form.editorial }}
+                                            {% if form.editorial.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.editorial.errors.0 }}
+                                                </div>
+                                            {% endif %}
+                                            <div class="form-text">
+                                                <a href="#" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#modalAgregarEditorial">
+                                                    <i class="bi bi-plus-circle"></i> Agregar nueva editorial
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Categoría -->
+                                <div class="mb-3">
+                                    <label for="{{ form.categoria.id_for_label }}" class="form-label fw-bold text-dark">
+                                        <i class="bi bi-bookmark"></i> Categoría *
+                                    </label>
+                                    {{ form.categoria }}
+                                    {% if form.categoria.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.categoria.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">
+                                        <a href="#" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#modalAgregarCategoria">
+                                            <i class="bi bi-plus-circle"></i> Agregar nueva categoría
+                                        </a>
+                                    </div>
+                                </div>
+                                
+                                <!-- Row para Año y Páginas -->
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="{{ form.año_publicacion.id_for_label }}" class="form-label fw-bold text-dark">
+                                                <i class="bi bi-calendar"></i> Año de Publicación *
+                                            </label>
+                                            {{ form.año_publicacion }}
+                                            {% if form.año_publicacion.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.año_publicacion.errors.0 }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="{{ form.num_paginas.id_for_label }}" class="form-label fw-bold text-dark">
+                                                <i class="bi bi-file-text"></i> Número de Páginas *
+                                            </label>
+                                            {{ form.num_paginas }}
+                                            {% if form.num_paginas.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.num_paginas.errors.0 }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="{{ form.idioma.id_for_label }}" class="form-label fw-bold text-dark">
+                                                <i class="bi bi-translate"></i> Idioma *
+                                            </label>
+                                            {{ form.idioma }}
+                                            {% if form.idioma.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.idioma.errors.0 }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Descripción -->
+                                <div class="mb-4">
+                                    <label for="{{ form.descripcion.id_for_label }}" class="form-label fw-bold text-dark">
+                                        <i class="bi bi-card-text"></i> Descripción
+                                    </label>
+                                    {{ form.descripcion }}
+                                    {% if form.descripcion.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.descripcion.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">Breve descripción o sinopsis del libro (opcional)</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Columna derecha - Archivos -->
+                            <div class="col-md-4">
+                                <h5 class="text-dark mb-3">
+                                    <i class="bi bi-cloud-upload"></i> Archivos
+                                </h5>
+                                
+                                <!-- Portada actual (si existe) -->
+                                {% if libro and libro.portada %}
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold text-dark">Portada Actual</label>
+                                        <div class="text-center">
+                                            <img src="{{ libro.portada.url }}" 
+                                                 alt="Portada actual" 
+                                                 class="img-thumbnail"
+                                                 style="max-height: 200px; width: auto;">
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                
+                                <!-- Nueva portada -->
+                                <div class="mb-3">
+                                    <label for="{{ form.portada.id_for_label }}" class="form-label fw-bold text-dark">
+                                        <i class="bi bi-image"></i> 
+                                        {% if libro and libro.portada %}Nueva {% endif %}Portada del Libro
+                                    </label>
+                                    {{ form.portada }}
+                                    {% if form.portada.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.portada.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">
+                                        Formato: JPG, PNG, GIF. Tamaño máximo: 5MB.<br>
+                                        Resolución recomendada: 600x800 píxeles
+                                    </div>
+                                </div>
+                                
+                                <!-- Vista previa de imagen (JavaScript) -->
+                                <div class="mb-3">
+                                    <div id="preview-container" class="d-none">
+                                        <label class="form-label fw-bold text-dark">Vista Previa</label>
+                                        <div class="text-center">
+                                            <img id="image-preview" 
+                                                 class="img-thumbnail" 
+                                                 style="max-height: 200px; width: auto;"
+                                                 alt="Vista previa">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Botones de acción -->
+                        <hr class="my-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="text-muted small">
+                                    <i class="bi bi-info-circle"></i> Los campos marcados con (*) son obligatorios
+                                </div>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <a href="{% url 'catalogo_libros' %}" class="btn btn-outline-secondary me-2">
+                                    <i class="bi bi-x-circle"></i> Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-success">
+                                    {% if libro %}
+                                        <i class="bi bi-check-circle"></i> Guardar Cambios
+                                    {% else %}
+                                        <i class="bi bi-plus-circle"></i> Crear Libro
+                                    {% endif %}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para agregar autor -->
+<div class="modal fade" id="modalAgregarAutor" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-white text-dark border-bottom">
+                <h5 class="modal-title">
+                    <i class="bi bi-person-plus"></i> Agregar Nuevo Autor
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body bg-white">
+                <form id="formAgregarAutor">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ autor_form.nombre.id_for_label }}" class="form-label fw-bold text-dark">
+                                <i class="bi bi-person"></i> Nombre *
+                            </label>
+                            {{ autor_form.nombre }}
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ autor_form.apellido.id_for_label }}" class="form-label fw-bold text-dark">
+                                <i class="bi bi-person"></i> Apellido *
+                            </label>
+                            {{ autor_form.apellido }}
+                            <div class="invalid-feedback"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ autor_form.nacionalidad.id_for_label }}" class="form-label fw-bold text-dark">
+                                <i class="bi bi-globe"></i> Nacionalidad *
+                            </label>
+                            {{ autor_form.nacionalidad }}
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ autor_form.fecha_nacimiento.id_for_label }}" class="form-label fw-bold text-dark">
+                                <i class="bi bi-calendar"></i> Fecha de Nacimiento
+                            </label>
+                            {{ autor_form.fecha_nacimiento }}
+                            <div class="invalid-feedback"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ autor_form.biografia.id_for_label }}" class="form-label fw-bold text-dark">
+                            <i class="bi bi-card-text"></i> Biografía
+                        </label>
+                        {{ autor_form.biografia }}
+                        <div class="invalid-feedback"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-white border-top">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btnGuardarAutor">
+                    <i class="bi bi-check"></i> Crear Autor
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para agregar editorial -->
+<div class="modal fade" id="modalAgregarEditorial" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-white text-dark border-bottom">
+                <h5 class="modal-title">
+                    <i class="bi bi-building-add"></i> Agregar Nueva Editorial
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body bg-white">
+                <form id="formAgregarEditorial">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ editorial_form.nombre.id_for_label }}" class="form-label fw-bold text-dark">
+                                <i class="bi bi-building"></i> Nombre *
+                            </label>
+                            {{ editorial_form.nombre }}
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ editorial_form.pais.id_for_label }}" class="form-label fw-bold text-dark">
+                                <i class="bi bi-globe"></i> País *
+                            </label>
+                            {{ editorial_form.pais }}
+                            <div class="invalid-feedback"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ editorial_form.año_fundacion.id_for_label }}" class="form-label fw-bold text-dark">
+                                <i class="bi bi-calendar"></i> Año de Fundación
+                            </label>
+                            {{ editorial_form.año_fundacion }}
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label for="{{ editorial_form.direccion.id_for_label }}" class="form-label fw-bold text-dark">
+                                <i class="bi bi-geo-alt"></i> Dirección
+                            </label>
+                            {{ editorial_form.direccion }}
+                            <div class="invalid-feedback"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ editorial_form.telefono.id_for_label }}" class="form-label fw-bold text-dark">
+                            <i class="bi bi-telephone"></i> Teléfono
+                        </label>
+                        {{ editorial_form.telefono }}
+                        <div class="invalid-feedback"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-white border-top">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btnGuardarEditorial">
+                    <i class="bi bi-check"></i> Crear Editorial
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para agregar categoría -->
+<div class="modal fade" id="modalAgregarCategoria" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-white text-dark border-bottom">
+                <h5 class="modal-title">
+                    <i class="bi bi-bookmark-plus"></i> Agregar Nueva Categoría
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body bg-white">
+                <form id="formAgregarCategoria">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ categoria_form.nombre.id_for_label }}" class="form-label fw-bold text-dark">
+                            <i class="bi bi-bookmark"></i> Nombre de la Categoría *
+                        </label>
+                        {{ categoria_form.nombre }}
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ categoria_form.descripcion.id_for_label }}" class="form-label fw-bold text-dark">
+                            <i class="bi bi-card-text"></i> Descripción
+                        </label>
+                        {{ categoria_form.descripcion }}
+                        <div class="invalid-feedback"></div>
+                        <div class="form-text text-muted">Descripción breve de la categoría (opcional)</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-white border-top">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btnGuardarCategoria">
+                    <i class="bi bi-check"></i> Crear Categoría
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.card {
+    border-radius: 15px;
+    overflow: hidden;
+    background-color: white !important;
+}
+
+.card-body {
+    background-color: white !important;
+}
+
+.card-header {
+    background-color: white !important;
+    color: #212529 !important;
+    border-radius: 15px 15px 0 0 !important;
+}
+
+.form-label {
+    color: #212529 !important;
+    font-weight: 500;
+}
+
+.form-control,
+.form-select {
+    background-color: white !important;
+    color: #212529 !important;
+}
+
+.form-control::placeholder {
+    color: #6c757d !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+    background-color: white !important;
+}
+
+.form-text {
+    color: #6c757d !important;
+}
+
+.btn {
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.img-thumbnail {
+    border-radius: 10px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.img-thumbnail:hover {
+    border-color: #007bff;
+    box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+}
+
+.form-text a {
+    color: #007bff;
+    transition: color 0.3s ease;
+}
+
+.form-text a:hover {
+    color: #0056b3;
+}
+
+.invalid-feedback {
+    display: block !important;
+}
+
+.text-dark {
+    color: #212529 !important;
+}
+
+/* Animaciones */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card {
+    animation: fadeInUp 0.5s ease;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .card-header .col-auto {
+        margin-top: 10px;
+    }
+    
+    .text-end {
+        text-align: center !important;
+    }
+    
+    .btn {
+        margin-bottom: 10px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Vista previa de imagen
+    const portadaInput = document.getElementById('id_portada');
+    const previewContainer = document.getElementById('preview-container');
+    const imagePreview = document.getElementById('image-preview');
+    
+    if (portadaInput) {
+        portadaInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            
+            if (file) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    previewContainer.classList.remove('d-none');
+                };
+                
+                reader.readAsDataURL(file);
+            } else {
+                previewContainer.classList.add('d-none');
+            }
+        });
+    }
+    
+    // Validación del formulario
+    const form = document.querySelector('.needs-validation');
+    if (form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        });
+    }
+    
+    // Auto-resize del textarea de descripción
+    const descripcionTextarea = document.getElementById('id_descripcion');
+    if (descripcionTextarea) {
+        descripcionTextarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+    }
+    
+    // Validación de ISBN en tiempo real
+    const isbnInput = document.getElementById('id_isbn');
+    if (isbnInput) {
+        isbnInput.addEventListener('input', function() {
+            const value = this.value.replace(/\D/g, ''); // Solo números
+            if (value.length !== 10 && value.length !== 13) {
+                this.setCustomValidity('El ISBN debe tener 10 o 13 dígitos');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+    }
+    
+    // Prevenir envío múltiple del formulario
+    let formSubmitted = false;
+    form?.addEventListener('submit', function() {
+        if (formSubmitted) {
+            return false;
+        }
+        formSubmitted = true;
+        
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bi bi-arrow-repeat animate-spin"></i> Procesando...';
+        }
+    });
+    
+    // Funciones para manejar modales y AJAX
+    setupModalHandlers();
+});
+
+function setupModalHandlers() {
+    // Manejar creación de autor
+    document.getElementById('btnGuardarAutor')?.addEventListener('click', function() {
+        submitModalForm('formAgregarAutor', '{% url "crear_autor_ajax" %}', 'autor', function(data) {
+            addOptionToSelect('id_autor', data.autor_id, data.autor_nombre);
+            document.getElementById('id_autor').value = data.autor_id;
+        });
+    });
+    
+    // Manejar creación de editorial
+    document.getElementById('btnGuardarEditorial')?.addEventListener('click', function() {
+        submitModalForm('formAgregarEditorial', '{% url "crear_editorial_ajax" %}', 'editorial', function(data) {
+            addOptionToSelect('id_editorial', data.editorial_id, data.editorial_nombre);
+            document.getElementById('id_editorial').value = data.editorial_id;
+        });
+    });
+    
+    // Manejar creación de categoría
+    document.getElementById('btnGuardarCategoria')?.addEventListener('click', function() {
+        submitModalForm('formAgregarCategoria', '{% url "crear_categoria_ajax" %}', 'categoria', function(data) {
+            addOptionToSelect('id_categoria', data.categoria_id, data.categoria_nombre);
+            document.getElementById('id_categoria').value = data.categoria_id;
+        });
+    });
+}
+
+function submitModalForm(formId, url, modalType, successCallback) {
+    const form = document.getElementById(formId);
+    const formData = new FormData(form);
+    const button = document.getElementById(`btnGuardar${modalType.charAt(0).toUpperCase() + modalType.slice(1)}`);
+    
+    // Cambiar estado del botón
+    const originalText = button.innerHTML;
+    button.disabled = true;
+    button.innerHTML = '<i class="bi bi-arrow-repeat animate-spin"></i> Guardando...';
+    
+    fetch(url, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Cerrar modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById(`modalAgregar${modalType.charAt(0).toUpperCase() + modalType.slice(1)}`));
+            modal.hide();
+            
+            // Limpiar formulario
+            form.reset();
+            clearFormErrors(form);
+            
+            // Llamar callback de éxito
+            successCallback(data);
+            
+            // Mostrar mensaje de éxito
+            showAlert('success', data.message);
+        } else {
+            // Mostrar errores
+            displayFormErrors(form, data.errors);
+            showAlert('error', data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('error', 'Ocurrió un error inesperado.');
+    })
+    .finally(() => {
+        // Restaurar botón
+        button.disabled = false;
+        button.innerHTML = originalText;
+    });
+}
+
+function addOptionToSelect(selectId, value, text) {
+    const select = document.getElementById(selectId);
+    if (select) {
+        const option = new Option(text, value, true, true);
+        select.add(option);
+    }
+}
+
+function displayFormErrors(form, errors) {
+    // Limpiar errores previos
+    clearFormErrors(form);
+    
+    // Mostrar nuevos errores
+    Object.keys(errors).forEach(fieldName => {
+        const field = form.querySelector(`[name="${fieldName}"]`);
+        if (field) {
+            field.classList.add('is-invalid');
+            const feedback = field.parentElement.querySelector('.invalid-feedback');
+            if (feedback) {
+                feedback.textContent = errors[fieldName][0];
+                feedback.style.display = 'block';
+            }
+        }
+    });
+}
+
+function clearFormErrors(form) {
+    form.querySelectorAll('.is-invalid').forEach(field => {
+        field.classList.remove('is-invalid');
+    });
+    form.querySelectorAll('.invalid-feedback').forEach(feedback => {
+        feedback.textContent = '';
+        feedback.style.display = 'none';
+    });
+}
+
+function showAlert(type, message) {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const icon = type === 'success' ? 'bi-check-circle' : 'bi-exclamation-triangle';
+    
+    const alert = document.createElement('div');
+    alert.className = `alert ${alertClass} alert-dismissible fade show position-fixed`;
+    alert.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    alert.innerHTML = `
+        <i class="bi ${icon}"></i> ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(alert);
+    
+    // Auto-eliminar después de 5 segundos
+    setTimeout(() => {
+        if (alert.parentNode) {
+            alert.remove();
+        }
+    }, 5000);
+}
+
+// CSS para la animación de loading
+const style = document.createElement('style');
+style.textContent = `
+    .animate-spin {
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

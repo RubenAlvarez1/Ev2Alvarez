@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Iniciar Sesión - BiblioTech{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <!-- Mensaje informativo -->
+            {% if 'next' in request.GET and 'catalogo' in request.GET.next %}
+                <div class="alert alert-warning text-center mb-4">
+                    <i class="bi bi-lock"></i>
+                    <strong>Catálogo Restringido:</strong> Necesitas iniciar sesión para acceder al catálogo de libros.
+                </div>
+            {% else %}
+                <div class="alert alert-info text-center mb-4">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Bienvenido a BiblioTech:</strong> Inicia sesión para acceder a todas las funcionalidades.
+                </div>
+            {% endif %}
+            
+            <div class="card shadow">
+                <div class="card-header bg-white text-dark text-center border-bottom">
+                    <h4 class="mb-0">
+                        <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión en BiblioTech
+                    </h4>
+                </div>
+                
+                <div class="card-body p-4 bg-white">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.username.id_for_label }}" class="form-label text-dark">
+                                <i class="bi bi-person"></i> Usuario
+                            </label>
+                            <input type="text" 
+                                   class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                                   id="{{ form.username.id_for_label }}"
+                                   name="{{ form.username.name }}"
+                                   value="{{ form.username.value|default:'' }}"
+                                   placeholder="Ingresa tu nombre de usuario"
+                                   required>
+                            {% if form.username.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.username.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.password.id_for_label }}" class="form-label text-dark">
+                                <i class="bi bi-lock"></i> Contraseña
+                            </label>
+                            <input type="password" 
+                                   class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+                                   id="{{ form.password.id_for_label }}"
+                                   name="{{ form.password.name }}"
+                                   placeholder="Ingresa tu contraseña"
+                                   required>
+                            {% if form.password.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.password.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                {{ form.non_field_errors.0 }}
+                            </div>
+                        {% endif %}
+
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="card-footer text-center bg-white border-top">
+                    <p class="mb-0 text-dark">
+                        ¿No tienes cuenta? 
+                        <a href="{% url 'register' %}" class="text-decoration-none">
+                            <i class="bi bi-person-plus"></i> Regístrate aquí
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.card {
+    border: none;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    background-color: white !important;
+}
+
+.card-body {
+    background-color: white !important;
+}
+
+.card-header {
+    background-color: white !important;
+    color: #212529 !important;
+}
+
+.card-footer {
+    background-color: white !important;
+}
+
+.form-label {
+    color: #212529 !important;
+    font-weight: 500;
+}
+
+.form-control {
+    background-color: white !important;
+    color: #212529 !important;
+}
+
+.form-control::placeholder {
+    color: #6c757d !important;
+}
+
+.form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    background-color: white !important;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    border: none;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #0056b3 0%, #004085 100%);
+    transform: translateY(-1px);
+}
+
+.text-dark {
+    color: #212529 !important;
+}
+</style>
+{% endblock %}
